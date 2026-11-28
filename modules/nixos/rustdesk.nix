@@ -30,7 +30,12 @@ in
       wantedBy = [ "multi-user.target" ];
       requires = [ "network.target" ];
       after = [ "systemd-user-sessions.service" "network.target" ];
-      path = [ pkgs.procps ];   # the upstream ExecStop uses pkill
+      # procps: the upstream ExecStop uses pkill. /run/wrappers: the service launches the
+      # per-session server as the logged-in user via sudo/su, which on NixOS are setuid
+      # wrappers outside a unit's default PATH (else: "Failed to start server: No such file
+      # or directory" in a retry loop, and no input injection). util-linux/systemd for
+      # su/loginctl session lookup; coreutils/shell come from the unit defaults.
+      path = [ pkgs.procps pkgs.util-linux "/run/wrappers" ];
       environment = {
         PULSE_LATENCY_MSEC = "60";
         PIPEWIRE_LATENCY = "1024/48000";
