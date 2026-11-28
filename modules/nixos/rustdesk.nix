@@ -35,7 +35,14 @@ in
       # wrappers outside a unit's default PATH (else: "Failed to start server: No such file
       # or directory" in a retry loop, and no input injection). util-linux/systemd for
       # su/loginctl session lookup; coreutils/shell come from the unit defaults.
-      path = [ pkgs.procps pkgs.util-linux "/run/wrappers" ];
+      # The shim comes first so RustDesk's `sudo` lookup finds it: same sudo, but -H makes HOME
+      # the target user's home instead of root's.
+      path = [
+        (pkgs.writeShellScriptBin "sudo" ''exec ${pkgs.sudo}/bin/sudo -H "$@"'')
+        pkgs.procps
+        pkgs.util-linux
+        "/run/wrappers"
+      ];
       environment = {
         PULSE_LATENCY_MSEC = "60";
         PIPEWIRE_LATENCY = "1024/48000";
@@ -54,9 +61,7 @@ in
     # -E keeps root's HOME=/root, so the server (running as the user) can't read ~/.config/rustdesk
     # and presents a different key/ID => "Could not verify end-to-end encryption". Force sudo to
     # set HOME to the target user's home for calls made by root.
-    security.sudo.extraConfig = ''
-      Defaults:root always_set_home
-    '';
+    # (A sudoers `always_set_home` default did NOT take effect, so this is done with a shim.)
     users.users = builtins.listToAttrs (map (name: {
       inherit name;
       value.extraGroups = [ "uinput" ];
