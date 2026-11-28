@@ -33,6 +33,14 @@
     };
     claude-desktop.url = "github:aaddrick/claude-desktop-debian";
 
+    # JDS Labs Core (Element IV control app): JDS's own release metadata, naming the current
+    # version + AppImage hash. pkgs/jdslabs-core reads it, so `nix flake update
+    # jdslabs-core-release` is the only bump (no hand-pinned version/hash).
+    jdslabs-core-release = {
+      url = "file+https://jds-core-releases.nyc3.digitaloceanspaces.com/updates/latest-linux.yml";
+      flake = false;
+    };
+
     # agenix: age-encrypted secrets, decrypted at activation with each host's SSH
     # host key. Recipients in ./secrets/secrets.nix; module wired in modules/nixos/secrets.nix.
     agenix = {
@@ -65,7 +73,7 @@
     };
   };
 
-  outputs = { nixpkgs, nixpkgs-unstable, home-manager, dms, dank-greeter, doom-emacs, nixos-hardware, zen-browser, claude-desktop, agenix, cascade, typst-libs, book-rename, ... }:
+  outputs = { nixpkgs, nixpkgs-unstable, home-manager, dms, dank-greeter, doom-emacs, nixos-hardware, zen-browser, claude-desktop, agenix, cascade, typst-libs, book-rename, jdslabs-core-release, ... }:
   let
     system = "x86_64-linux";
     pkgsUnstable = import nixpkgs-unstable { inherit system; config.allowUnfree = true; };
@@ -74,6 +82,7 @@
       zen-browser = zen-browser.packages.${system}.default;
       claude-desktop = claude-desktop.packages.${system}.claude-desktop-fhs;
       obsbot-camera-control = final.callPackage ./pkgs/obsbot-camera-control { };
+      jdslabs-core = final.callPackage ./pkgs/jdslabs-core { releaseYml = jdslabs-core-release; };  # official Element IV app, version from JDS's release metadata
       # Hand-pinned official *unattended-wayland* .deb (DRM/KMS capture + uinput, no portal):
       # the only build that captures on niri, which lacks the RemoteDesktop portal.
       rustdesk-bin = final.callPackage ./pkgs/rustdesk-bin { };

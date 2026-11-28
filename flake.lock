@@ -349,6 +349,18 @@
         "type": "github"
       }
     },
+    "jdslabs-core-release": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-asps4iwweYf8z5TLnWhT2V1LD7eBCBUk8SlAKFchw5U=",
+        "type": "file",
+        "url": "https://jds-core-releases.nyc3.digitaloceanspaces.com/updates/latest-linux.yml"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://jds-core-releases.nyc3.digitaloceanspaces.com/updates/latest-linux.yml"
+      }
+    },
     "nixos-hardware": {
       "inputs": {
         "nixpkgs": "nixpkgs_2"
@@ -453,6 +465,7 @@
         "dms": "dms",
         "doom-emacs": "doom-emacs",
         "home-manager": "home-manager",
+        "jdslabs-core-release": "jdslabs-core-release",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_3",
         "nixpkgs-unstable": "nixpkgs-unstable",
