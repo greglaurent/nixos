@@ -50,6 +50,13 @@ in
         LimitNOFILE = 100000;
       };
     };
+    # The root service starts the per-user server with `sudo -E -u <user> rustdesk --server`;
+    # -E keeps root's HOME=/root, so the server (running as the user) can't read ~/.config/rustdesk
+    # and presents a different key/ID => "Could not verify end-to-end encryption". Force sudo to
+    # set HOME to the target user's home for calls made by root.
+    security.sudo.extraConfig = ''
+      Defaults:root always_set_home
+    '';
     users.users = builtins.listToAttrs (map (name: {
       inherit name;
       value.extraGroups = [ "uinput" ];
