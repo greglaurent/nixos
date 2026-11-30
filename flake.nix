@@ -14,13 +14,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     dms = {
-      url = "github:AvengeMedia/DankMaterialShell/stable";
+      url = "github:duxlabs-dev/dux-shell/stable";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # Greeter split out of DankMaterialShell into its own flake; see
-    # https://github.com/AvengeMedia/dank-greeter. Provides `programs.dms-greeter`.
+    # https://github.com/duxlabs-dev/dux-greeter. Provides `programs.dms-greeter`.
     dank-greeter = {
-      url = "github:AvengeMedia/dank-greeter";
+      url = "github:duxlabs-dev/dux-greeter";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     doom-emacs = {
