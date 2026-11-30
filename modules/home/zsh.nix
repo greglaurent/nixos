@@ -26,16 +26,21 @@ in
     shellAliases = let
       # Path from myFlakeRoot (single source of truth), host from $(hostname) at
       # runtime — so the same alias rebuilds the right config on any machine.
-      nix-rbs = "sudo nixos-rebuild switch --flake ${config.myFlakeRoot}#$(hostname)";
+      nix-rbs-cmd = "sudo nixos-rebuild switch --flake ${config.myFlakeRoot}#$(hostname)";
+      # A hibernate image only resumes on the kernel that wrote it. If the switch
+      # changed the kernel, hibernating before a reboot loses the session.
+      kernel-check = "{ [ \"$(readlink /run/booted-system/kernel)\" = \"$(readlink /run/current-system/kernel)\" ] || echo '⚠ kernel changed: reboot before hibernating'; }";
     in {
-      inherit nix-rbs;
+      nix-rbs = "${nix-rbs-cmd} && ${kernel-check}";
       # Same rebuild, plus --upgrade (bumps the `nixos` channel if one is set).
-      nix-rbs-upgrade = "${nix-rbs} --upgrade";
+      nix-rbs-upgrade = "${nix-rbs-cmd} --upgrade && ${kernel-check}";
       # Actually update packages: refresh the flake.lock pins (nixpkgs & friends)
       # at the flake root, then rebuild onto them. This is the real "upgrade" for
       # a flake config — --upgrade above only touches channels. --flake targets the
       # root regardless of cwd; the lock write is unprivileged (only the switch sudos).
-      nix-rbs-update = "nix flake update --flake ${config.myFlakeRoot} && ${nix-rbs}";
+      nix-rbs-update = "nix flake update --flake ${config.myFlakeRoot} && ${nix-rbs-cmd} && ${kernel-check}";
+      nix-gc = "nix-collect-garbage --delete-old";
+      nix-gc-full = "nix-collect-garbage";
       vim = "nvim";
       ec = "emacsclient -c -a ''";
       et = "emacsclient -t -a ''";
