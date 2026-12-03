@@ -95,7 +95,22 @@
       winboat = pkgsUnstable.winboat;                              # latest release for Windows VM/app testing
       claude-code = pkgsUnstable.claude-code;                      # same; newer models are gated on the client version
       pnpm = pkgsUnstable.pnpm;                                    # frontend tooling; stable branch lags a major behind
-      discord = pkgsUnstable.discord;                              # stable's 1.0.159 can't decode H.264 streams (openh264 mismatch)
+      # stable's 1.0.159 can't decode H.264 streams (openh264 mismatch), so unstable.
+      # 1.0.171 dropped the legacy module updater and the new one can't init from
+      # the store layout; point it at the bundled modules. Remove once
+      # https://github.com/NixOS/nixpkgs/issues/587050 is fixed.
+      discord = pkgsUnstable.discord.override {
+        unwrappedDiscord = pkgsUnstable.discord.unwrappedDiscord.overrideAttrs (old: {
+          nativeBuildInputs = old.nativeBuildInputs ++ [ final.jq ];
+          postInstall = (old.postInstall or "") + ''
+            for app in $out/opt/*/; do
+              jq --arg root "''${app}modules" '. + { disableUpdater: true, localModulesRoot: $root }' \
+                "$app/resources/build_info.json" > build_info.json
+              install -m444 build_info.json "$app/resources/build_info.json"
+            done
+          '';
+        });
+      };
     };
 
     mkHost = host: nixpkgs.lib.nixosSystem {

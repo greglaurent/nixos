@@ -16,7 +16,6 @@
     ./sunshine.nix
     ./jdslabs.nix
     ./ssh-stay-awake.nix
-    ./hibernate-guard.nix
     ./ssh.nix
   ];
 }
