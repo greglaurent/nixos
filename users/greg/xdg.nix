@@ -7,7 +7,7 @@ let home = config.home.homeDirectory;
 in
 {
   # ── App handlers (all of them) ──
-  myXdgApps.browser  = "vivaldi-stable.desktop";
+  myXdgApps.browser  = "zen-beta.desktop";   # pdf follows the browser (myXdgApps.pdf), so PDFs open in zen too
   myXdgApps.images   = "vivaldi-stable.desktop";
   myXdgApps.video    = "mpv.desktop";
   myXdgApps.audio    = "mpv.desktop";
@@ -16,7 +16,7 @@ in
   myXdgApps.markdown = "emacsclient.desktop";
 
   # ── $BROWSER command ──
-  home.sessionVariables.BROWSER = "vivaldi";
+  home.sessionVariables.BROWSER = "zen-beta";
   # Shared by the library checkout and marginalia's source-document search.
   xdg.userDirs.extraConfig.BOOKS = "${home}/Media/Books";
 

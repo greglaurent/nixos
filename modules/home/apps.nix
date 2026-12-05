@@ -2,7 +2,7 @@
 {
   home.packages = [
     # ── Browsers
-    # default: firefox
+    # default: zen (users/greg/xdg.nix)
     pkgs.vivaldi
     pkgs.vivaldi-ffmpeg-codecs
     pkgs.zen-browser         # flake
