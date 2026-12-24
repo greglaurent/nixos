@@ -82,6 +82,7 @@
     dmidecode   # hardware/BIOS info (Vendor/Version/Release Date) — pairs with fwupd above
     lshw        # detailed hardware listing (CPU, etc.)
     openssl     # `openssl rand -hex 32` for secrets, cert inspection
+    dnsutils    # nslookup, dig, host (BIND client tools)
   ];
   programs.git.enable = true;
   programs.zsh.enable = true;
