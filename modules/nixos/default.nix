@@ -13,6 +13,7 @@
     ./rustdesk.nix
     ./obsbot.nix
     ./netperf.nix
+    ./tailscale.nix
     ./sunshine.nix
     ./jdslabs.nix
     ./ssh-stay-awake.nix
